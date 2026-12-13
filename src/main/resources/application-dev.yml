@@ -1,0 +1,6 @@
+# Local development only. Never run production with this profile.
+scanplume:
+  jwt-secret: dev-only-secret-dev-only-secret-dev-only
+  admin-email: admin@scanplume.local
+  admin-password: admin-local-only
+  log-reset-codes: true

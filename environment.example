@@ -1,0 +1,53 @@
+# Backend settings.
+# On a host (Railway, Render, a VPS panel): add these names in its environment settings.
+# With Docker (Linux):  cp environment.example .env   then
+#   docker build -t scanplume-api . && docker run --env-file .env --network host scanplume-api
+# Keep comments on their own lines and do not put quotes around values.
+# Never commit the filled-in copy.
+#
+# Local development needs none of this: run the "dev" profile (see docs/11-setup.md).
+
+# --- Required -------------------------------------------------------------
+
+# Signs login tokens. 32 characters or more. Create one:  openssl rand -base64 48
+# Changing it later ends current access tokens.
+JWT_SECRET=
+
+# PostgreSQL 17. The address must start with jdbc:postgresql://
+# If your host gives postgres://user:pass@host:5432/name, split it into these three.
+DATABASE_URL=jdbc:postgresql://localhost:5440/scanplume
+DATABASE_USER=scanplume
+DATABASE_PASSWORD=scanplume
+
+# Sites allowed to call this API, comma separated, no trailing slash
+WEB_ORIGINS=https://scanplume.site,https://www.scanplume.site
+
+# --- First admin ----------------------------------------------------------
+
+# Creates the admin account on start if this email has no account yet.
+# Remove ADMIN_PASSWORD after the first start.
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+
+# --- Google sign-in -------------------------------------------------------
+
+# OAuth client IDs of type "Web application", comma separated. No client secret is needed.
+GOOGLE_CLIENT_IDS=
+
+# --- Email (password reset codes) -----------------------------------------
+
+# Without MAIL_HOST, reset emails are not sent.
+MAIL_HOST=
+MAIL_PORT=587
+MAIL_USER=
+MAIL_PASSWORD=
+MAIL_FROM=no-reply@scanplume.site
+
+# --- Server ---------------------------------------------------------------
+
+# Many hosts set PORT themselves
+PORT=8085
+
+# "native" when the API runs behind a proxy you trust (most hosts), so login limits see the
+# real visitor address. "none" when it faces the internet directly.
+FORWARD_HEADERS=none
