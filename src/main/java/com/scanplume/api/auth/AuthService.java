@@ -168,9 +168,23 @@ public class AuthService {
         tokens.revokeUser(u.id, Instant.now());
     }
 
+    /** Signs out every device, then opens a new session for this one. */
+    public Session changePassword(UUID id, String current, String next) {
+        var u = users.findById(id).filter(x -> x.enabled)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "ACCOUNT_GONE", "This account is no longer active."));
+        if (u.passwordHash == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "NO_PASSWORD", "This account signs in with Google. Use “Forgot password” to add a password.");
+        }
+        if (!passwords.matches(current, u.passwordHash)) throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_PASSWORD", "The current password is not right.");
+        u.passwordHash = passwords.encode(next);
+        tokens.revokeUser(id, Instant.now());
+        return open(u, UUID.randomUUID());
+    }
+
     @Scheduled(cron = "0 30 3 * * *")
     public void cleanUp() {
         tokens.deleteExpired(Instant.now());
+        resets.deleteExpired(Instant.now());
     }
 
     private Session open(User u, UUID family) {

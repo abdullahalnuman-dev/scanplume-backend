@@ -21,6 +21,10 @@ public class ResetMailer {
         this.host = host;
     }
 
+    public boolean ready() {
+        return !host.isBlank();
+    }
+
     /** Runs off the request thread so response time does not reveal whether the email has an account. */
     public void send(String email, String code) {
         if (props.logResetCodes()) log.info("DEV reset code for {}: {}", email, code);

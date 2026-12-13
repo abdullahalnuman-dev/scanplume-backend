@@ -32,7 +32,8 @@ public class AuthRateLimit extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest r) {
-        return !r.getRequestURI().startsWith("/api/v1/auth/") || "OPTIONS".equals(r.getMethod());
+        String uri = r.getRequestURI();
+        return !(uri.startsWith("/api/v1/auth/") || uri.equals("/api/v1/me/password")) || "OPTIONS".equals(r.getMethod());
     }
 
     @Override

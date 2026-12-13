@@ -23,6 +23,10 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
     @Query("update RefreshToken t set t.revokedAt = :now where t.userId = :user and t.revokedAt is null")
     void revokeUser(UUID user, Instant now);
 
+    /** One family is one signed-in device. */
+    @Query("select count(distinct t.familyId) from RefreshToken t where t.userId = :user and t.revokedAt is null and t.expiresAt > :now")
+    long countActive(UUID user, Instant now);
+
     @Modifying
     @Query("delete from RefreshToken t where t.expiresAt < :now")
     void deleteExpired(Instant now);

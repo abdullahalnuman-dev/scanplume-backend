@@ -1,8 +1,13 @@
 package com.scanplume.api.config;
 
+import com.scanplume.api.admin.AdminLog;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import java.util.StringJoiner;
+import java.util.UUID;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -28,9 +33,11 @@ public class ConfigController {
     }
 
     private final AppConfigRepository repo;
+    private final AdminLog log;
 
-    ConfigController(AppConfigRepository repo) {
+    ConfigController(AppConfigRepository repo, AdminLog log) {
         this.repo = repo;
+        this.log = log;
     }
 
     @GetMapping("/api/v1/config")
@@ -39,8 +46,9 @@ public class ConfigController {
     }
 
     @PutMapping("/api/v1/admin/config")
-    ConfigBody put(@Valid @RequestBody ConfigBody b) {
+    ConfigBody put(@Valid @RequestBody ConfigBody b, @AuthenticationPrincipal Jwt me) {
         var c = repo.findById(1).orElseThrow();
+        String changes = changes(ConfigBody.of(c), b);
         c.adsEnabled = b.adsEnabled();
         c.actionsBetweenInterstitials = b.actionsBetweenInterstitials();
         c.minSecondsBetweenInterstitials = b.minSecondsBetweenInterstitials();
@@ -48,6 +56,21 @@ public class ConfigController {
         c.maxInterstitialsPerDay = b.maxInterstitialsPerDay();
         c.graceActions = b.graceActions();
         c.minSupportedVersion = b.minSupportedVersion();
+        if (!changes.isEmpty()) log.add(UUID.fromString(me.getSubject()), AdminLog.Action.SETTINGS, null, changes);
         return ConfigBody.of(c);
+    }
+
+    /** For example "graceActions 2 to 3, adsEnabled true to false". */
+    private static String changes(ConfigBody before, ConfigBody after) {
+        var out = new StringJoiner(", ");
+        try {
+            for (var f : ConfigBody.class.getRecordComponents()) {
+                Object a = f.getAccessor().invoke(before), b = f.getAccessor().invoke(after);
+                if (!a.equals(b)) out.add(f.getName() + " " + a + " to " + b);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return out.toString();
     }
 }

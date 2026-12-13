@@ -35,6 +35,10 @@ public class GoogleIdentity {
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(new JwtTimestampValidator(), ours));
     }
 
+    public boolean ready() {
+        return configured;
+    }
+
     public Profile verify(String idToken) {
         if (!configured) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "GOOGLE_NOT_CONFIGURED", "Google sign-in is not set up on this server.");
